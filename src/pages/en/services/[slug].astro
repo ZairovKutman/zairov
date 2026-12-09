@@ -1,0 +1,16 @@
+---
+import ServicePage from '../../../components/ServicePage.astro';
+import { serviceSlugs } from '../../../lib/services';
+
+export function getStaticPaths() {
+  return serviceSlugs.map((slug) => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params;
+
+if (!slug) {
+  throw new Error('Missing service slug');
+}
+---
+
+<ServicePage locale="en" slug={slug} />

@@ -4,10 +4,15 @@ const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const progress = document.querySelector<HTMLElement>('[data-progress]');
 const header = document.querySelector<HTMLElement>('[data-header]');
 const navLinks = document.querySelectorAll<HTMLAnchorElement>('[data-nav]');
+const hashId = (href: string) => {
+  const index = href.indexOf('#');
+  return index >= 0 ? href.slice(index + 1) : '';
+};
+
 const sections = [...navLinks]
   .map((link) => {
-    const href = link.getAttribute('href') || '';
-    return href.startsWith('#') ? document.getElementById(href.slice(1)) : null;
+    const id = hashId(link.getAttribute('href') || '');
+    return id ? document.getElementById(id) : null;
   })
   .filter((section): section is HTMLElement => section instanceof HTMLElement);
 
@@ -30,7 +35,7 @@ const onScroll = () => {
     if (section.offsetTop <= marker) current = section.id;
   }
   navLinks.forEach((link) => {
-    link.classList.toggle('is-current', link.getAttribute('href') === `#${current}`);
+    link.classList.toggle('is-current', hashId(link.getAttribute('href') || '') === current);
   });
 
   ticking = false;
@@ -46,25 +51,32 @@ window.addEventListener('scroll', requestTick, { passive: true });
 window.addEventListener('resize', requestTick);
 onScroll();
 
+const applyInterest = (value: string | null) => {
+  if (!value) return;
+  const select = document.querySelector<HTMLSelectElement>('select[name="interest"]');
+  if (select && [...select.options].some((option) => option.value === value)) {
+    select.value = value;
+  }
+};
+
+applyInterest(new URLSearchParams(window.location.search).get('interest'));
+
 document.addEventListener('click', (event) => {
   if (!(event.target instanceof Element)) return;
-  const link = event.target.closest<HTMLAnchorElement>('a[href^="#"]');
+  const link = event.target.closest<HTMLAnchorElement>('a[href]');
   if (!link) return;
-  const href = link.getAttribute('href');
-  if (!href || href === '#') return;
-  const target = document.getElementById(href.slice(1));
+
+  const url = new URL(link.href, window.location.href);
+  if (url.origin !== window.location.origin || url.pathname !== window.location.pathname) return;
+
+  const id = url.hash.slice(1);
+  if (!id) return;
+  const target = document.getElementById(id);
   if (!target) return;
   event.preventDefault();
 
-  const interest = link.getAttribute('data-interest');
-  if (interest) {
-    const select = document.querySelector<HTMLSelectElement>('select[name="interest"]');
-    if (select && [...select.options].some((option) => option.value === interest)) {
-      select.value = interest;
-    }
-  }
-
-  history.pushState(null, '', href);
+  applyInterest(link.getAttribute('data-interest') || url.searchParams.get('interest'));
+  history.pushState(null, '', `${url.pathname}${url.search}${url.hash}`);
   target.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
 });
 

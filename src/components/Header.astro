@@ -13,10 +13,10 @@ const { locale, t } = Astro.props;
 const home = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${localizePath(locale)}`;
 
 const links = [
-  { href: '#about', label: t.nav.about, n: '01' },
-  { href: '#products', label: t.nav.services, n: '02' },
-  { href: '#cases', label: t.nav.work, n: '03' },
-  { href: '#process', label: t.nav.process, n: '04' },
+  { href: `${home}#about`, label: t.nav.about, n: '01' },
+  { href: `${home}#products`, label: t.nav.services, n: '02' },
+  { href: `${home}#cases`, label: t.nav.work, n: '03' },
+  { href: `${home}#process`, label: t.nav.process, n: '04' },
 ];
 ---
 
@@ -42,7 +42,7 @@ const links = [
 
     <div class="header__actions">
       <LangSwitcher locale={locale} label={t.nav.language} />
-      <a class="btn btn--primary header__cta" href="#contact">
+      <a class="btn btn--primary header__cta" href={`${home}#contact`}>
         {t.nav.contact}
       </a>
       <button
@@ -71,7 +71,7 @@ const links = [
           ))
         }
       </nav>
-      <a class="btn btn--primary header__drawer-cta" href="#contact" data-menu-close>
+      <a class="btn btn--primary header__drawer-cta" href={`${home}#contact`} data-menu-close>
         {t.nav.contact}
         <span class="btn__arrow" aria-hidden="true">→</span>
       </a>

@@ -1,0 +1,129 @@
+---
+import '../styles/fonts.css';
+import '../styles/global.css';
+import type { Locale } from '../i18n';
+import { getDictionary, locales } from '../i18n';
+import { buildGraph, hrefForLocale, ogLocale, serializeJsonLd, type Crumb, type JsonLdNode } from '../lib/seo';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+import displayFont from '@fontsource/onest/files/onest-cyrillic-500-normal.woff2?url';
+import displayLatin from '@fontsource/onest/files/onest-latin-500-normal.woff2?url';
+import textFont from '@fontsource/onest/files/onest-cyrillic-400-normal.woff2?url';
+import textLatin from '@fontsource/onest/files/onest-latin-400-normal.woff2?url';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  crumbs: Crumb[];
+  graph?: JsonLdNode[];
+}
+
+const { locale, title, description, crumbs, graph = [] } = Astro.props;
+const t = getDictionary(locale);
+const site = Astro.site ?? new URL('https://zairov.kg');
+const canonical = new URL(Astro.url.pathname, site);
+const basePath = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+const ogImage = new URL(`${basePath}og.png`, site).href;
+const preloadDisplay = locale === 'en' ? displayLatin : displayFont;
+const preloadText = locale === 'en' ? textLatin : textFont;
+const googleVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
+const yandexVerification = import.meta.env.PUBLIC_YANDEX_VERIFICATION;
+
+const jsonLd = buildGraph({
+  site,
+  locale,
+  pathname: Astro.url.pathname,
+  title,
+  description,
+  crumbs,
+  orgDescription: t.meta.description,
+  legalName: t.about.legal,
+  founder: t.about.founder,
+  email: t.contacts.email,
+  whatsapp: t.contacts.whatsappHref,
+  telegram: t.contacts.telegramHref,
+  extra: graph,
+});
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <script is:inline>
+      (function () {
+        document.documentElement.classList.add('js');
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var save = navigator.connection && navigator.connection.saveData;
+        var cores = navigator.hardwareConcurrency || 8;
+        if (!reduce && !save && cores > 2) document.documentElement.classList.add('is-rich');
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      })();
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {locales.map((code) => <link rel="alternate" hreflang={code} href={hrefForLocale(site, Astro.url.pathname, code)} />)}
+    <link rel="alternate" hreflang="x-default" href={hrefForLocale(site, Astro.url.pathname, 'ru')} />
+    {googleVerification && <meta name="google-site-verification" content={googleVerification} />}
+    {yandexVerification && <meta name="yandex-verification" content={yandexVerification} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={ogLocale(locale)} />
+    {
+      locales
+        .filter((code) => code !== locale)
+        .map((code) => <meta property="og:locale:alternate" content={ogLocale(code)} />)
+    }
+    <meta property="og:site_name" content="ZAIROV" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content="ZAIROV" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="theme-color" content="#10051E" />
+    <link rel="icon" href={`${basePath}favicon.svg`} type="image/svg+xml" />
+    <link rel="preload" href={preloadDisplay} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={preloadText} as="font" type="font/woff2" crossorigin />
+    <script type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />
+  </head>
+  <body>
+    <a class="skip" href="#content">{t.a11y.skip}</a>
+    <Header locale={locale} t={t} />
+    <main id="content">
+      <slot />
+    </main>
+    <Footer locale={locale} t={t} />
+    <script>
+      import '../scripts/site.ts';
+    </script>
+    <script is:inline>
+      (function () {
+        var id = location.hash ? location.hash.slice(1) : '';
+        try {
+          var raw = sessionStorage.getItem('zairov:lang-pos');
+          if (raw) {
+            sessionStorage.removeItem('zairov:lang-pos');
+            var saved = JSON.parse(raw);
+            if (!id && saved && saved.id) id = saved.id;
+          }
+        } catch (e) {}
+        if (!id || id === 'top') return;
+        var el = document.getElementById(id);
+        if (el) el.scrollIntoView({ block: 'start', behavior: 'auto' });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,7 +1,136 @@
 {
   "meta": {
-    "title": "ZAIROV — we turn ideas into digital products",
+    "title": "ZAIROV — websites, CRM and POS in Kyrgyzstan",
     "description": "Digital engineering studio in Kyrgyzstan. Websites, CRM, POS systems and AI solutions for business and the public sector. Since 2020. Sole proprietor Kutman Zairov."
+  },
+  "servicePages": {
+    "breadcrumb": "Breadcrumb",
+    "home": "Home",
+    "includes": "What is included",
+    "related": "Projects",
+    "faqTitle": "Questions",
+    "items": {
+      "sites": {
+        "title": "Website development in Kyrgyzstan — ZAIROV",
+        "description": "Landings, corporate sites and portals for business and the public sector. Structure, interface and launch. ZAIROV, Kyrgyzstan, since 2020.",
+        "h1": "Websites for business and government",
+        "lead": "Landings, corporate sites and portals: structure, flows and launch. One cycle, from the map to a working page.",
+        "faq": [
+          {
+            "q": "What does a website project include?",
+            "a": "A landing, a corporate site or a portal. Structure, flows and interface come first, then the build and launch."
+          },
+          {
+            "q": "How is the work fixed?",
+            "a": "A contract, stages and a definition of done. Officially: sole proprietor Kutman Syradzhinovich Zairov."
+          },
+          {
+            "q": "What happens after launch?",
+            "a": "Training and access handoff. Fixes and support continue if the site needs to grow."
+          }
+        ]
+      },
+      "crm": {
+        "title": "CRM and business systems in Kyrgyzstan — ZAIROV",
+        "description": "Client records, booking and an admin panel in one system. For private business and the public sector. ZAIROV, Kyrgyzstan, since 2020.",
+        "h1": "CRM and business systems",
+        "lead": "Clients, bookings, statuses and company workflows in one working system — from the process map to the admin panel.",
+        "faq": [
+          {
+            "q": "What can a CRM hold?",
+            "a": "Client records, booking and an admin panel: company statuses and workflows in one system."
+          },
+          {
+            "q": "How does a project start?",
+            "a": "With goals, constraints, the audience and a definition of done. The interface is agreed before engineering."
+          },
+          {
+            "q": "What happens after handoff?",
+            "a": "Access goes to the client. Support stays if the workflows need to change after launch."
+          }
+        ]
+      },
+      "retail": {
+        "title": "Retail and POS in Kyrgyzstan — ZAIROV",
+        "description": "Online store, checkout and sales records: catalog, payments, delivery and the counter. ZAIROV, Kyrgyzstan, since 2020.",
+        "h1": "Retail and POS",
+        "lead": "Online stores, checkout and sales records in one chain: catalog, payments, delivery and the counter.",
+        "faq": [
+          {
+            "q": "What does a retail system cover?",
+            "a": "An online store, POS and payments: catalog, delivery and sales records at the counter."
+          },
+          {
+            "q": "How is the handoff done?",
+            "a": "Stages are fixed in the contract. Launch includes training and access handoff."
+          },
+          {
+            "q": "Can the system grow later?",
+            "a": "Yes. Monitoring and changes stay if the shop needs to grow after launch."
+          }
+        ]
+      },
+      "ai": {
+        "title": "AI and automation in Kyrgyzstan — ZAIROV",
+        "description": "Telegram bots and AI assistants: requests, replies and booking without waiting on an operator. ZAIROV, Kyrgyzstan, since 2020.",
+        "h1": "AI and automation",
+        "lead": "Telegram bots and AI assistants take requests, reply and book without waiting on an operator.",
+        "faq": [
+          {
+            "q": "What do the bot and the AI assistant do?",
+            "a": "They take requests, reply and book without waiting on an operator — in Telegram and connected channels."
+          },
+          {
+            "q": "Where does the work start?",
+            "a": "With the flow: who writes, which reply counts as done, and where the request lands."
+          },
+          {
+            "q": "What happens after launch?",
+            "a": "Access is handed over. Replies and flows can be changed under support."
+          }
+        ]
+      },
+      "integrations": {
+        "title": "Business integrations in Kyrgyzstan — ZAIROV",
+        "description": "Payments, SMS, messengers and APIs in one operating flow. ZAIROV, Kyrgyzstan, since 2020.",
+        "h1": "Integrations",
+        "lead": "Payments, SMS, messengers and APIs join into one operating flow, not a set of separate screens.",
+        "faq": [
+          {
+            "q": "What do you connect?",
+            "a": "Payments, SMS, messengers and APIs — into one operating flow."
+          },
+          {
+            "q": "How do you check the result?",
+            "a": "The definition of done is set at the start: which data exchange counts as working."
+          },
+          {
+            "q": "Who keeps the connection running?",
+            "a": "After handoff the access belongs to the client. Monitoring and fixes stay under support."
+          }
+        ]
+      },
+      "support": {
+        "title": "Support for digital systems — ZAIROV",
+        "description": "Changes, monitoring and growth after launch. Access is handed to the client. ZAIROV, Kyrgyzstan, since 2020.",
+        "h1": "Support",
+        "lead": "Changes, monitoring and growth after launch. The system keeps an owner.",
+        "faq": [
+          {
+            "q": "What does support include?",
+            "a": "Fixes, monitoring and hosting. The system keeps an owner."
+          },
+          {
+            "q": "Is it required after launch?",
+            "a": "No. Access is handed over either way. Support stays if the system needs to grow."
+          },
+          {
+            "q": "How are changes made?",
+            "a": "The same way as a new project: a clear task, the build and a check."
+          }
+        ]
+      }
+    }
   },
   "nav": {
     "home": "ZAIROV — home",

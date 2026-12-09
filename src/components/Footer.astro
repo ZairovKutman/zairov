@@ -1,5 +1,6 @@
 ---
 import type { Dictionary, Locale } from '../i18n';
+import { localizePath } from '../i18n';
 import Logo from './Logo.astro';
 import LangSwitcher from './LangSwitcher.astro';
 
@@ -10,13 +11,14 @@ interface Props {
 
 const { locale, t } = Astro.props;
 const year = new Date().getFullYear();
+const home = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${localizePath(locale)}`;
 
 const links = [
-  { href: '#about', label: t.nav.about },
-  { href: '#products', label: t.nav.services },
-  { href: '#cases', label: t.nav.work },
-  { href: '#process', label: t.nav.process },
-  { href: '#contact', label: t.nav.contact },
+  { href: `${home}#about`, label: t.nav.about },
+  { href: `${home}#products`, label: t.nav.services },
+  { href: `${home}#cases`, label: t.nav.work },
+  { href: `${home}#process`, label: t.nav.process },
+  { href: `${home}#contact`, label: t.nav.contact },
 ];
 ---
 

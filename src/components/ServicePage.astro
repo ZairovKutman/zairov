@@ -1,0 +1,265 @@
+---
+import type { Locale } from '../i18n';
+import { getDictionary, localizePath } from '../i18n';
+import Document from '../layouts/Document.astro';
+import { isServiceSlug, relatedWork } from '../lib/services';
+import { organizationId, type JsonLdNode } from '../lib/seo';
+
+interface Props {
+  locale: Locale;
+  slug: string;
+}
+
+const { locale, slug } = Astro.props;
+
+if (!isServiceSlug(slug)) {
+  throw new Error(`Unknown service: ${slug}`);
+}
+
+const t = getDictionary(locale);
+const page = t.servicePages.items[slug];
+const service = t.services.items.find((item) => item.id === slug);
+
+if (!service) {
+  throw new Error(`Missing service copy: ${slug}`);
+}
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const homePath = localizePath(locale);
+const pagePath = localizePath(locale, `services/${slug}/`);
+const contact = `${base}${homePath}?interest=${encodeURIComponent(service.interest)}#contact`;
+const related = relatedWork[slug]
+  .map((id) => t.work.items.find((item) => item.id === id))
+  .filter((item): item is (typeof t.work.items)[number] => Boolean(item));
+
+const site = Astro.site ?? new URL('https://zairov.kg');
+const canonical = new URL(Astro.url.pathname, site).href;
+
+const graph: JsonLdNode[] = [
+  {
+    '@type': 'Service',
+    '@id': `${canonical}#service`,
+    name: page.h1,
+    serviceType: service.title,
+    description: page.description,
+    url: canonical,
+    provider: { '@id': organizationId },
+    areaServed: { '@type': 'Country', name: 'Kyrgyzstan' },
+  },
+  {
+    '@type': 'FAQPage',
+    '@id': `${canonical}#faq`,
+    url: canonical,
+    mainEntity: page.faq.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a,
+      },
+    })),
+  },
+];
+---
+
+<Document
+  locale={locale}
+  title={page.title}
+  description={page.description}
+  crumbs={[
+    { name: t.servicePages.home, path: homePath },
+    { name: page.h1, path: pagePath },
+  ]}
+  graph={graph}
+>
+  <section class="section service-hero" id="service">
+    <div class="container service-copy">
+      <nav class="crumbs" aria-label={t.servicePages.breadcrumb}>
+        <ol>
+          <li><a href={`${base}${homePath}`}>{t.servicePages.home}</a></li>
+          <li><span aria-current="page">{page.h1}</span></li>
+        </ol>
+      </nav>
+      <p class="kicker"><span class="kicker__n">02</span>{t.services.eyebrow}</p>
+      <h1 class="intro__title">{page.h1}</h1>
+      <p class="intro__lead">{page.lead}</p>
+      <a class="btn btn--primary" href={contact}>
+        {t.nav.contact}
+        <span class="btn__arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="included">
+    <div class="container">
+      <h2>{t.servicePages.includes}</h2>
+      <ol class="points">
+        {
+          service.includes.map((item, index) => (
+            <li>
+              <span>{String(index + 1).padStart(2, '0')}</span>
+              {item}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  {
+    related.length > 0 && (
+      <section class="section" id="related">
+        <div class="container">
+          <h2>{t.servicePages.related}</h2>
+          <ul class="related">
+            {related.map((item) => (
+              <li>
+                <p class="related__kind">{item.kind}</p>
+                <h3>{item.name}</h3>
+                <p>{item.text}</p>
+                {item.url ? (
+                  <a class="link" href={item.url} target="_blank" rel="noopener noreferrer">
+                    {t.work.visit}
+                    <span class="sr-only">
+                      , {item.name}. {t.a11y.external}
+                    </span>
+                    <span class="link__arrow" aria-hidden="true">↗</span>
+                  </a>
+                ) : (
+                  <p class="related__note">{t.work.internal}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <section class:list={['section', { 'section--alt': related.length > 0 }]} id="faq">
+    <div class="container">
+      <h2>{t.servicePages.faqTitle}</h2>
+      <div class="faq">
+        {
+          page.faq.map((item) => (
+            <article>
+              <h3>{item.q}</h3>
+              <p>{item.a}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Document>
+
+<style>
+  .service-hero {
+    padding-top: calc(var(--header-h) + clamp(2.5rem, 6vw, 4.5rem));
+  }
+
+  .service-copy {
+    display: grid;
+    justify-items: start;
+    gap: 0;
+  }
+
+  .service-copy .intro__title {
+    max-width: 16em;
+  }
+
+  .service-copy .btn {
+    margin-top: 1.75rem;
+  }
+
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  .crumbs li:not(:last-child)::after {
+    content: '/';
+    margin-inline: 0.55rem;
+    color: var(--accent);
+  }
+
+  .crumbs a:hover {
+    color: var(--ink);
+  }
+
+  h2 {
+    margin-bottom: 1.5rem;
+    font-size: clamp(1.7rem, 3vw, 2.4rem);
+  }
+
+  .points,
+  .related,
+  .faq {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .points li,
+  .related li,
+  .faq article {
+    padding: 1.25rem 1.3rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-raise);
+  }
+
+  .points li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .points span,
+  .related__kind {
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+  }
+
+  .related li,
+  .faq article {
+    display: grid;
+    gap: 0.45rem;
+    align-content: start;
+  }
+
+  .related h3,
+  .faq h3 {
+    font-size: 1.25rem;
+  }
+
+  .related p,
+  .faq p,
+  .related__note {
+    color: var(--muted);
+  }
+
+  @media (min-width: 800px) {
+    .points,
+    .faq {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .related {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
